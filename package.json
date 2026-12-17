@@ -9,7 +9,8 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "demo": "tsx src/demo.ts",
-    "start": "tsx src/api/server.ts",
+    "build": "tsc",
+    "start": "node dist/api/server.js",
     "dev": "tsx watch src/api/server.ts"
   },
   "devDependencies": {
