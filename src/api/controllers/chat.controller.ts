@@ -40,10 +40,8 @@ export const chatStream = async (req: Request, res: Response) => {
       documentId: documentId ? String(documentId) : undefined,
     });
 
-    // 1. Send citations first
     res.write(`event: citations\ndata: ${JSON.stringify(citations)}\n\n`);
 
-    // 2. If no chunks found, stream is null
     if (!stream) {
       res.write(
         `event: token\ndata: ${JSON.stringify({
@@ -54,7 +52,6 @@ export const chatStream = async (req: Request, res: Response) => {
       return res.end();
     }
 
-    // 3. Stream generated tokens in real time
     for await (const chunk of stream) {
       if (chunk.text) {
         res.write(
@@ -63,7 +60,6 @@ export const chatStream = async (req: Request, res: Response) => {
       }
     }
 
-    // 4. Signal stream completion
     res.write(`event: done\ndata: {}\n\n`);
     res.end();
   } catch (err: any) {
