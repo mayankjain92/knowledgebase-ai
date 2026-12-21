@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { AssistantRuntimeProvider, useLocalRuntime } from "@assistant-ui/react";
-import { Thread } from "@/components/assistant-ui/elements/thread.aui";
+import { Thread } from "@/components/assistant-ui/thread.aui";
 import { KnowledgeBaseWelcome } from "@/components/assistant-ui/knowledgebase-welcome";
 import { ragChatAdapter } from "@/lib/rag-chat-adapter";
 import {
@@ -21,7 +21,7 @@ import {
   Sparkles,
 } from "lucide-react";
 
-export interface IDocuments {
+interface IDocuments {
   id: string;
   title: string;
   format: string;
@@ -30,7 +30,7 @@ export interface IDocuments {
   created_at: string;
 }
 
-const URL = process.env.NEXT_PUBLIC_BACKEND_URL;
+const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
 
 function getFormatBadge(format: string) {
   const f = format.toLowerCase();
@@ -68,12 +68,11 @@ export default function Page() {
   const [isUploading, setIsUploading] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
-  // assistant-ui local streaming runtime powered by our Express pgvector RAG backend
   const runtime = useLocalRuntime(ragChatAdapter);
 
   const fetchDocuments = async () => {
     try {
-      const res = await fetch(`${URL}/documents`);
+      const res = await fetch(`${BACKEND_URL}/documents`);
       const data = await res.json();
       if (data.success) {
         setDocuments(data.documents);
@@ -97,7 +96,7 @@ export default function Page() {
       const formData = new FormData();
       formData.append("file", file);
 
-      const res = await fetch(`${URL}/documents/upload`, {
+      const res = await fetch(`${BACKEND_URL}/documents/upload`, {
         method: "POST",
         body: formData,
       });
@@ -123,7 +122,7 @@ export default function Page() {
     )
       return;
     try {
-      const res = await fetch(`${URL}/documents/${id}`, { method: "DELETE" });
+      const res = await fetch(`${BACKEND_URL}/documents/${id}`, { method: "DELETE" });
       const data = await res.json();
       if (data.success) {
         setDocuments((prev) => prev.filter((doc) => doc.id !== id));
@@ -134,11 +133,7 @@ export default function Page() {
   };
 
   const handleNewChat = () => {
-    try {
-      runtime.thread.reset?.();
-    } catch {
-      window.location.reload();
-    }
+    runtime.thread.reset?.();
   };
 
   const filteredDocuments = useMemo(() => {
@@ -155,7 +150,6 @@ export default function Page() {
 
   return (
     <div className="flex h-screen bg-background text-foreground overflow-hidden font-sans">
-      {/* Mobile Sidebar Overlay */}
       {isSidebarOpen && (
         <div
           onClick={() => setIsSidebarOpen(false)}
@@ -163,13 +157,11 @@ export default function Page() {
         />
       )}
 
-      {/* Sidebar: Ingestion & Document Knowledge Base */}
       <aside
         className={`fixed md:static inset-y-0 left-0 z-40 w-80 bg-sidebar border-r border-sidebar-border/40 flex flex-col transition-transform duration-200 ease-in-out ${
           isSidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
         }`}
       >
-        {/* Sidebar Brand Header */}
         <div className="p-4 border-b border-sidebar-border/40 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="size-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary/80">
@@ -194,7 +186,6 @@ export default function Page() {
           </button>
         </div>
 
-        {/* Upload Zone */}
         <div className="p-4 pb-3">
           <label
             className={`group relative flex flex-col items-center justify-center p-3.5 border border-dashed rounded-xl cursor-pointer transition-all ${
@@ -238,7 +229,6 @@ export default function Page() {
           </label>
         </div>
 
-        {/* Document Stats & Search */}
         <div className="px-4 pb-2">
           <div className="flex items-center justify-between text-xs text-muted-foreground mb-2">
             <span className="font-medium text-sidebar-foreground flex items-center gap-1.5">
@@ -264,7 +254,6 @@ export default function Page() {
           )}
         </div>
 
-        {/* Document Cards List */}
         <div className="flex-1 overflow-y-auto px-4 space-y-2 pr-2">
           {documents.length === 0 ? (
             <div className="text-center py-10 px-2 border border-dashed border-sidebar-border/30 rounded-xl mt-2">
@@ -322,7 +311,6 @@ export default function Page() {
           )}
         </div>
 
-        {/* Sidebar Footer */}
         <div className="p-3 border-t border-sidebar-border/40 bg-sidebar-accent/10">
           <div className="flex items-center justify-between text-[11px] text-muted-foreground">
             <span className="flex items-center gap-1.5">
@@ -334,9 +322,7 @@ export default function Page() {
         </div>
       </aside>
 
-      {/* Main Chat Area Powered by assistant-ui */}
       <main className="flex-1 flex flex-col h-full bg-background overflow-hidden">
-        {/* Top Navbar Header */}
         <header className="h-14 border-b border-border/40 px-4 flex items-center justify-between bg-background/50 backdrop-blur-md z-20 shrink-0">
           <div className="flex items-center gap-3">
             <button
@@ -375,23 +361,9 @@ export default function Page() {
           </div>
         </header>
 
-        {/* assistant-ui Thread Component with Custom Welcome */}
         <div className="flex-1 h-[calc(100vh-3.5rem)] overflow-hidden">
           <AssistantRuntimeProvider runtime={runtime}>
-            <Thread
-              components={{
-                Welcome: () => (
-                  <KnowledgeBaseWelcome
-                    onSelectPrompt={(prompt) => {
-                      runtime.thread.append({
-                        role: "user",
-                        content: [{ type: "text", text: prompt }],
-                      });
-                    }}
-                  />
-                ),
-              }}
-            />
+            <Thread components={{ Welcome: KnowledgeBaseWelcome }} />
           </AssistantRuntimeProvider>
         </div>
       </main>

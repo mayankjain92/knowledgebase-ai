@@ -1,6 +1,6 @@
 import type { ChatModelAdapter } from "@assistant-ui/react";
 
-const URL = process.env.NEXT_PUBLIC_BACKEND_URL;
+const BACKEND_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
 
 interface Citation {
   id: string;
@@ -12,7 +12,6 @@ interface Citation {
   };
 }
 
-// Helper to transform citation brackets [1, 2, 3] into interactive anchors [1](#source-1)
 function linkifyCitations(text: string): string {
   return text.replace(/\[(\d+(?:\s*,\s*\d+)*)\]/g, (_, group: string) => {
     return group
@@ -36,7 +35,7 @@ export const ragChatAdapter: ChatModelAdapter = {
 
     if (!query) return;
 
-    const response = await fetch(`${URL}/chat/stream`, {
+    const response = await fetch(`${BACKEND_URL}/chat/stream`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query }),
@@ -69,7 +68,6 @@ export const ragChatAdapter: ChatModelAdapter = {
               try {
                 citations = JSON.parse(dataStr);
               } catch {
-                // ignore malformed citation json
               }
             }
           } else if (block.startsWith("event: token")) {
@@ -82,14 +80,12 @@ export const ragChatAdapter: ChatModelAdapter = {
                   content: [{ type: "text", text: linkifyCitations(fullText) }],
                 };
               } catch {
-                // ignore malformed token json
               }
             }
           }
         }
       }
 
-      // If citations were returned, append a clean markdown sources section with anchor IDs
       if (citations.length > 0 && !fullText.includes("I cannot find")) {
         const sourcesMarkdown =
           "\n\n---\n### 📚 Referenced Sources\n\n" +

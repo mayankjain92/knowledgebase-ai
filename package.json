@@ -8,18 +8,16 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
-    "demo": "tsx src/demo.ts",
+    "demo": "tsx backend/demo.ts",
     "build": "tsc",
-    "start": "node dist/api/server.js",
-    "dev": "tsx watch src/api/server.ts"
+    "start": "node dist/index.js",
+    "dev": "tsx watch backend/index.ts"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",
-    "@types/dotenv": "^6.1.1",
     "@types/express": "^5.0.6",
     "@types/multer": "^2.3.0",
     "@types/node": "^22.0.0",
-    "@types/pdf-parse": "^1.1.5",
     "@types/pg": "^8.23.1",
     "@types/supertest": "^7.2.1",
     "supertest": "^7.3.2",
