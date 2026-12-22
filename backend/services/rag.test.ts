@@ -4,20 +4,20 @@ import { EmbeddingService } from "./embeddings.js";
 import { VectorStore, SearchResult } from "./vector-store.js";
 import { GoogleGenAI } from "@google/genai";
 
-const mockEmbedder: Pick<EmbeddingService, "embedQuery"> = {
+const mockEmbedder = {
   async embedQuery(): Promise<number[]> {
     return [0.1, 0.2, 0.3];
   },
-};
+} as unknown as EmbeddingService;
 
 function createMockVectorStore(
   searchResults: SearchResult[] = [],
-): Pick<VectorStore, "similaritySearch"> {
+): VectorStore {
   return {
     async similaritySearch(): Promise<SearchResult[]> {
       return searchResults;
     },
-  };
+  } as unknown as VectorStore;
 }
 
 describe("createRAGEngine", () => {

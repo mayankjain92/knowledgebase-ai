@@ -67,8 +67,8 @@ GROUNDED ANSWER (with [citations]):`;
 }
 
 export function createRAGEngine(
-  embedder: Pick<EmbeddingService, "embedQuery">,
-  vectorStore: Pick<VectorStore, "similaritySearch">,
+  embedder: EmbeddingService,
+  vectorStore: VectorStore,
   apiKey?: string,
   aiClient?: GoogleGenAI,
 ): RAGEngine {

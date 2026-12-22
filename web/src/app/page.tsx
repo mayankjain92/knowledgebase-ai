@@ -83,7 +83,6 @@ export default function Page() {
   };
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchDocuments();
   }, []);
 
@@ -117,12 +116,14 @@ export default function Page() {
   const handleDelete = async (id: string, title: string) => {
     if (
       !confirm(
-        `Delete "${title}"? All associated vector embeddings will be removed from pgvector.`
+        `Delete "${title}"? All associated vector embeddings will be removed from pgvector.`,
       )
     )
       return;
     try {
-      const res = await fetch(`${BACKEND_URL}/documents/${id}`, { method: "DELETE" });
+      const res = await fetch(`${BACKEND_URL}/documents/${id}`, {
+        method: "DELETE",
+      });
       const data = await res.json();
       if (data.success) {
         setDocuments((prev) => prev.filter((doc) => doc.id !== id));
@@ -139,13 +140,13 @@ export default function Page() {
   const filteredDocuments = useMemo(() => {
     if (!searchQuery.trim()) return documents;
     return documents.filter((doc) =>
-      doc.title.toLowerCase().includes(searchQuery.toLowerCase().trim())
+      doc.title.toLowerCase().includes(searchQuery.toLowerCase().trim()),
     );
   }, [documents, searchQuery]);
 
   const totalChunks = documents.reduce(
     (sum, d) => sum + (d.chunk_count || 0),
-    0
+    0,
   );
 
   return (
